@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/xhos/yawn/internal/tui"
 )
 
@@ -40,11 +40,6 @@ func run() error {
 
 	m := tui.InitialModel(sock, cmd, user, width, preauth, color, minimal)
 
-	p := tea.NewProgram(m, tea.WithAltScreen())
-	_, err := p.Run()
-	if err != nil {
-		return err
-	}
-
-	return nil
+	_, err := tea.NewProgram(m).Run()
+	return err
 }

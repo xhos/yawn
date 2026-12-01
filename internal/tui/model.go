@@ -3,9 +3,9 @@ package tui
 import (
 	"net"
 
-	"github.com/charmbracelet/bubbles/textinput"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/xhos/yawn/internal/greetd"
 )
 
@@ -42,60 +42,51 @@ type Model struct {
 	preauthWaiting bool
 	minimal        bool
 
-	errorMsg    string
-	errorID     int
-	accentColor string
-	w, h        int
+	errorMsg string
+	errorID  int
+	w, h     int
 }
 
 func (m *Model) Init() tea.Cmd {
+	focusCmd := m.updateFocus()
 	if m.preauth && m.username.Value() != "" && m.command.Value() != "" {
-		return m.startAuth()
+		return tea.Batch(focusCmd, m.startAuth())
 	}
-	return m.updateFocus()
+	return focusCmd
+}
+
+func newInput(placeholder, value string, width int, accent lipgloss.Style) textinput.Model {
+	ti := textinput.New()
+	ti.Placeholder = placeholder
+	ti.Prompt = ""
+	ti.SetWidth(width)
+	ti.SetValue(value)
+
+	s := ti.Styles()
+	s.Focused.Text = accent
+	s.Blurred.Text = accent
+	ti.SetStyles(s)
+
+	return ti
 }
 
 func InitialModel(sockPath, cmd, username string, inputWidth int, preauth bool, accentColor string, minimal bool) *Model {
 	accent := lipgloss.NewStyle().Foreground(lipgloss.Color("#" + accentColor))
 
-	usernameInput := textinput.New()
-	usernameInput.Placeholder = "username"
-	usernameInput.Width = inputWidth
-	usernameInput.Prompt = ""
-	usernameInput.PromptStyle = accent
-	usernameInput.TextStyle = accent
-	if username != "" {
-		usernameInput.SetValue(username)
-	}
+	password := newInput("password", "", inputWidth, accent)
+	password.EchoMode = textinput.EchoPassword
+	password.EchoCharacter = '•'
 
-	passwordInput := textinput.New()
-	passwordInput.Placeholder = "password"
-	passwordInput.Width = inputWidth
-	passwordInput.Prompt = ""
-	passwordInput.PromptStyle = accent
-	passwordInput.TextStyle = accent
-	passwordInput.EchoMode = textinput.EchoPassword
-	passwordInput.EchoCharacter = '•'
-
-	commandInput := textinput.New()
-	commandInput.Placeholder = "session command"
-	commandInput.Width = lipgloss.Width(commandInput.Placeholder)
-	commandInput.Prompt = ""
-	commandInput.PromptStyle = accent
-	commandInput.TextStyle = accent
-	if cmd != "" {
-		commandInput.SetValue(cmd)
-	}
+	const cmdPlaceholder = "session command"
 
 	m := &Model{
-		sockPath:    sockPath,
-		username:    usernameInput,
-		password:    passwordInput,
-		command:     commandInput,
-		focused:     focusUsername,
-		preauth:     preauth,
-		minimal:     minimal,
-		accentColor: accentColor,
+		sockPath: sockPath,
+		username: newInput("username", username, inputWidth, accent),
+		password: password,
+		command:  newInput(cmdPlaceholder, cmd, lipgloss.Width(cmdPlaceholder), accent),
+		focused:  focusUsername,
+		preauth:  preauth,
+		minimal:  minimal,
 	}
 
 	if username != "" {

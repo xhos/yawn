@@ -1,9 +1,8 @@
 package tui
 
 import (
-	"fmt"
-
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 var (
@@ -11,56 +10,43 @@ var (
 	errorStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color("196"))
 )
 
-func (m *Model) View() string {
-	var sections []string
+func (m *Model) View() tea.View {
+	v := tea.NewView(m.render())
+	v.AltScreen = true
+	return v
+}
 
-	// top command display
-	if !m.minimal {
-		cmdDisplay := m.command.Value()
-		if cmdDisplay == "" {
-			cmdDisplay = "not set"
-		}
-		cmdLine := inactiveStyle.Render(fmt.Sprintf("cmd: %s", cmdDisplay))
-		sections = append(sections, lipgloss.PlaceHorizontal(m.w, lipgloss.Center, cmdLine))
-	}
-
+func (m *Model) render() string {
 	// main content
-	var contentParts []string
+	content := []string{m.username.View(), m.password.View()}
 	if m.editingCommand {
-		contentParts = []string{m.command.View()}
-	} else {
-		contentParts = []string{m.username.View(), m.password.View()}
+		content = []string{m.command.View()}
 	}
 
 	// reserve space for the error
-	contentParts = append(contentParts, "")
-	if m.errorMsg != "" {
-		contentParts = append(contentParts, errorStyle.Render(m.errorMsg))
-	} else {
-		contentParts = append(contentParts, "")
+	content = append(content, "", errorStyle.Render(m.errorMsg))
+
+	main := lipgloss.JoinVertical(lipgloss.Center, content...)
+
+	if m.minimal {
+		return lipgloss.Place(m.w, m.h, lipgloss.Center, lipgloss.Center, main)
 	}
 
-	content := lipgloss.JoinVertical(lipgloss.Center, contentParts...)
-
-	// fix height based on minimal mode
-	mainHeight := m.h
-	if !m.minimal {
-		mainHeight = m.h - 2
+	// top command display
+	cmd := m.command.Value()
+	if cmd == "" {
+		cmd = "not set"
 	}
-	main := lipgloss.Place(m.w, mainHeight, lipgloss.Center, lipgloss.Center, content)
-	sections = append(sections, main)
 
 	// bottom help display
-	if !m.minimal {
-		var helpDisplay string
-		if m.editingCommand {
-			helpDisplay = "Enter confirm • ESC cancel"
-		} else {
-			helpDisplay = "F2 edit command"
-		}
-		helpBar := lipgloss.PlaceHorizontal(m.w, lipgloss.Center, inactiveStyle.Render(helpDisplay))
-		sections = append(sections, helpBar)
+	help := "F2 edit command"
+	if m.editingCommand {
+		help = "Enter confirm • ESC cancel"
 	}
 
-	return lipgloss.JoinVertical(lipgloss.Left, sections...)
+	return lipgloss.JoinVertical(lipgloss.Left,
+		lipgloss.PlaceHorizontal(m.w, lipgloss.Center, inactiveStyle.Render("cmd: "+cmd)),
+		lipgloss.Place(m.w, m.h-2, lipgloss.Center, lipgloss.Center, main),
+		lipgloss.PlaceHorizontal(m.w, lipgloss.Center, inactiveStyle.Render(help)),
+	)
 }
