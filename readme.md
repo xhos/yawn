@@ -4,6 +4,8 @@ Minimal, sleek [greetd](https://git.sr.ht/~kennylevinsen/greetd) based greeter w
 
 It's simple, it's dumb, it just works.
 
+![demo](assets/demo.gif)
+
 ## configuration
 
 Configuration is done via command-line flags:

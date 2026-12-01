@@ -49,10 +49,13 @@
         packages = with pkgs; [
           go
 
+          vhs
+
           (pkgs.writeShellScriptBin "stub" ''
             go run ./cmd/greetd-stub "$@"
           '')
         ];
+        FONTCONFIG_FILE = pkgs.makeFontsConf {fontDirectories = [pkgs.jetbrains-mono];};
         shellHook = self.checks.${pkgs.stdenv.hostPlatform.system}.pre-commit.shellHook;
       };
     });
