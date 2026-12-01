@@ -22,9 +22,9 @@
     packages = forAllSystems (pkgs: {
       yawn = pkgs.buildGoModule {
         pname = "yawn";
-        version = "0.2.0";
+        version = "0.2.1";
         src = ./.;
-        vendorHash = "sha256-RNbS40G+8rtwlSJgYLN1puTCytGfXdagQTEs6sIXwnM=";
+        vendorHash = "sha256-cLc7ef2hZLfpUZF7v2NgQc1++0aMr8cDhmY/ZZJhfBs=";
         ldflags = ["-s" "-w"];
         subPackages = ["cmd/yawn"];
       };
