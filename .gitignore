@@ -1,2 +1,8 @@
+# nix / devenv
 .direnv
 .pre-commit-config.yaml
+
+# build artifacts
+*.qcow2
+result/
+result
