@@ -1,22 +1,35 @@
 # yawn - a very boring greeter 💤
 
-Minimal, sleek [greetd](https://git.sr.ht/~kennylevinsen/greetd) based greeter written in Go with [Bubble Tea](https://github.com/charmbracelet/bubbletea).
+Minimal, sleek [greetd](https://git.sr.ht/~kennylevinsen/greetd) based greeter written in Go with [Bubble Tea v2](https://github.com/charmbracelet/bubbletea).
 
 It's simple, it's dumb, it just works.
 
-## Configuration
+## configuration
 
 Configuration is done via command-line flags:
 
-| Flag       | Default   | Description                         |
-|------------|-----------|-------------------------------------|
-| `-cmd`     | none      | Command to run for user session     |
-| `-color`   | `f5f5f5`  | Accent color as hex without #       |
-| `-preauth` | `false`   | Start the auth loop immediately     |
-| `-user`    | none      | Force a specific username           |
-| `-width`   | `8`       | Width of the input fields           |
+| Flag       | Default   | Description                                                |
+|------------|-----------|------------------------------------------------------------|
+| `-cmd`     | none      | Command to run for user session                            |
+| `-color`   | `f5f5f5`  | Accent color as hex without #, invalid values are ignored  |
+| `-minimal` | `false`   | Hide the command and help bars                             |
+| `-preauth` | `false`   | Start the auth loop immediately, needs `-user` and `-cmd`  |
+| `-user`    | none      | Force a specific username                                  |
+| `-width`   | `8`       | Width of the username and password fields                  |
 
-## Why another greeter?
+## keybindings
+
+| Key               | Action                                 |
+|-------------------|----------------------------------------|
+| `Enter`           | Log in / confirm the command           |
+| `Tab` `Shift+Tab` | Switch between username and password   |
+| `F2`              | Edit the session command               |
+| `Esc`             | Cancel command editing, or quit        |
+| `Ctrl+C`          | Quit                                   |
+
+No `-cmd`? Press F2 and set it before logging in.
+
+## why another greeter?
 
 > **y**et **a**nother t**w**ui greet**n**er
 
@@ -28,13 +41,13 @@ Initially built for a single-user NixOS + Hyprland setup with a few specific req
 
 If you have a laptop with a fingerprint reader and want seamless auth without the "type username -> press enter -> now you can use fingerprint" dance, this is for you.
 
-## Known limitations
+## known limitations
 
 Multi-monitor scaling is broken - that's just how TTYs work. For example, I have a 4k display and a 1080p display. The greeter renders correctly on the 1080p, but it's tiny on the 4k one. This affects all TUI greeters. The only workaround is launching a graphical environment (Cage + terminal), but that defeats the simplicity goal. [sysc-greet](https://github.com/Nomadcxx/sysc-greet) takes that approach if it bothers you too much.
 
-## Usage
+## usage
 
-### NixOS
+### nixos
 
 Add to your flake inputs:
 
@@ -53,7 +66,7 @@ services.greetd = {
 };
 ```
 
-### Other distros
+### other distros
 
 `/etc/greetd/config.toml`:
 
@@ -68,9 +81,9 @@ user = "greeter"
 
 Refer to [greetd's docs](https://man.sr.ht/~kennylevinsen/greetd/) for more details.
 
-## Development
+## development
 
-### VM
+### vm
 
 Launch a VM with greetd and yawn preconfigured:
 
@@ -80,12 +93,12 @@ nix run .#test-vm
 
 To adjust args, edit the `test-vm` app in `flake.nix`.
 
-### Local
+### local
 
 For quick UI iteration without spawning a full VM, use the stub greetd server:
 
 ```bash
-nix develop # if you don't use devenv
+nix develop # if you don't use direnv
 stub -- -cmd Hyprland -user test
 ```
 
@@ -106,5 +119,3 @@ Other greeters worth checking out, these are the ones I tried before making yawn
 ## Contributing
 
 PRs and issues are welcome. Packaging for other distros is especially appreciated since I only use NixOS.
-word
-                                                                                                                                           pass
